@@ -4,6 +4,7 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 const glow = document.querySelector(".glow");
 const filename = document.getElementById("filename");
+const main = document.querySelector("main");
 
 
 let currentUrl;
@@ -20,11 +21,14 @@ file.onchange = () => {
     }
 
     const song = file.files[0];
+    const dotIndex = song.name.lastIndexOf(".");
 
     currentUrl = URL.createObjectURL(song);
 
     audio.src = currentUrl;
-    filename.textContent = song.name;
+    filename.textContent = dotIndex > 0
+        ? song.name.slice(0, dotIndex)
+        : song.name;
 }
 
 audio.onplay = () => {
@@ -62,7 +66,7 @@ resizeCanvas();
 
 function updateGlow() {
     let bass = 0;
-    if (data && !audio.paused) {
+    if (data) {
         for (let i = 0; i < 4; i++) {
             bass += data[i];
         }
@@ -88,7 +92,13 @@ function draw() {
     ctx.clearRect(0, 0, width, height);
 
     if (analyzer) {
-        analyzer.getByteFrequencyData(data);
+        if (!audio.paused) {
+            analyzer.getByteFrequencyData(data);
+        } else {
+            for (let i = 0; i < data.length; i++) {
+                data[i] *= 0.9;
+            }
+        }
     }
 
     const bass = updateGlow();
@@ -109,7 +119,7 @@ function draw() {
 
         const index = i < bars / 2 ? i : bars - i;
 
-        const value = data && !audio.paused
+        const value = data 
             ? data[index] / 255
             : 0;
 
@@ -132,3 +142,18 @@ function draw() {
 }
 
 draw();
+
+
+document.addEventListener("keydown", (event) => {
+    if (event.repeat) return;
+
+    if (event.key.toLowerCase() === "f") {
+        if (document.fullscreenElement) {
+            document.exitFullscreen();
+        } else {
+            main.requestFullscreen();
+        }
+    }
+});
+
+document.addEventListener("fullscreenchange", resizeCanvas);
