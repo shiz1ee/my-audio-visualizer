@@ -4,14 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Audio Visualizer</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <input type="file" id="file" accept="audio/*">
-    <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <header>
+        <h1>RESONANCE</h1>
+    
+    <label for="file" class="upload">Upload audio</label>
+    <input type="file" id="file" accept="audio/*" hidden>
+    </header>
 
-    <script>
-        
-    </script>
+    <main>
+        <div class="glow"></div>
+        <canvas id="canvas"></canvas>
+    </main>
+
+    <footer>
+        <div class="player">
+            <p id="filename">Choose a song to begin</p>
+            <audio id="audio" controls></audio>
+        </div>
+    </footer>
+
+    <script type="module" src="script.js"></script>
 </body>
 </html>
